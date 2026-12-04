@@ -12,7 +12,9 @@
 #include <hyprland/src/managers/eventLoop/EventLoopTimer.hpp>
 #include <hyprland/src/desktop/state/ViewState.hpp>
 #include <hyprland/src/desktop/state/ViewHitTester.hpp>
-#include <hyprland/src/desktop/view/Window.hpp>
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#include <hyprland/src/desktop/view/window/WindowMetadata.hpp>
+#include <hyprland/src/ipc/s1/S1.hpp>
 #include <hyprland/src/config/ConfigValue.hpp>
 
 #include <algorithm>
@@ -59,7 +61,7 @@ namespace {
     Vector2D                  g_glideOrigin;  // cursor position at the last wheel click
     WP<CWLSurfaceResource>    g_glideSurface; // surface under the cursor at the last wheel click
     CHyprSignalListener       g_axisListener;
-    SP<SHyprCtlCommand>       g_ctlCommand;
+    SP<IPC::Socket1::SCommand> g_ctlCommand;
 
     constexpr auto TICK = std::chrono::microseconds(4000); // ~250Hz
     // a wheel click this far (px) from the previous one ends the gesture that
@@ -320,7 +322,7 @@ namespace {
             return true;
 
         // modifier + wheel is used by binds (e.g. switching workspaces); keep it discrete
-        if (g_pInputManager->getModsFromAllKBs() != 0)
+        if (g_pInputManager->getModsFromAllKBs() != Input::HL_MODIFIER_NONE)
             return true;
 
         if (!g_config.excludeGlobs.empty()) {
@@ -329,8 +331,8 @@ namespace {
             if (!PWINDOW)
                 return false;
             // any client sets its own class, so only its first MAX_CLASS_CHARS are matched (and cached)
-            const auto cls     = std::string_view(PWINDOW->m_class).substr(0, MAX_CLASS_CHARS);
-            const auto initial = std::string_view(PWINDOW->m_initialClass).substr(0, MAX_CLASS_CHARS);
+            const auto cls     = std::string_view(PWINDOW->metadata().appID()).substr(0, MAX_CLASS_CHARS);
+            const auto initial = std::string_view(PWINDOW->metadata().initialAppID()).substr(0, MAX_CLASS_CHARS);
             auto&      cache   = g_excludeCache;
             if (!cache.valid || cache.cls != cls || cache.initialClass != initial) {
                 const auto excluded = [](std::string_view c) {
@@ -384,8 +386,8 @@ namespace {
         }
     }
 
-    std::string ctl(eHyprCtlOutputFormat, std::string args) {
-        std::istringstream in(args);
+    IPC::Socket1::SResponse ctl(const IPC::Socket1::SRequest& req) {
+        std::istringstream in(req.command);
         std::string        cmd, sub;
         in >> cmd >> sub;
 
@@ -423,7 +425,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     g_pEventLoopManager->addTimer(g_timer);
 
     g_axisListener = Event::bus()->m_events.input.mouse.axis.listen([](IPointer::SAxisEvent e, Event::SCallbackInfo& info) { onAxis(e, info); });
-    g_ctlCommand   = HyprlandAPI::registerHyprCtlCommand(PHANDLE, SHyprCtlCommand{.name = "hymos", .exact = false, .fn = ctl});
+    g_ctlCommand   = HyprlandAPI::registerHyprCtlCommand(PHANDLE, IPC::Socket1::SCommand{.name = "hymos", .match = IPC::Socket1::COMMAND_MATCH_PREFIX, .handler = ctl});
 
     return {"hymos", "Mos-style smooth scrolling for mouse wheels", "diogocezar", "1.0.2"};
 }
