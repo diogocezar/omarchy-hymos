@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://omarchyplugins.com/plugin.html?id=diogocezar.hymos"><img alt="Omarchy Plugin Marketplace" src="https://img.shields.io/badge/Omarchy-Marketplace-2e6bff?style=flat-square"></a>
   <img alt="Bar widget" src="https://img.shields.io/badge/kind-bar%20widget-3de8ff?style=flat-square">
-  <a href="https://hypr.land/"><img alt="Hyprland 0.56+" src="https://img.shields.io/badge/Hyprland-0.56%2B-7d8cff?style=flat-square"></a>
+  <a href="https://hypr.land/"><img alt="Hyprland 0.57+" src="https://img.shields.io/badge/Hyprland-0.57%2B-7d8cff?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-9a98b0?style=flat-square"></a>
 </p>
 
@@ -64,7 +64,7 @@ compiler first. It takes about a minute, no reboot.
 hyprctl version | head -1
 ```
 
-You need **Hyprland 0.56 or newer** (tested on 0.56.2). Hymos hooks into
+You need **Hyprland 0.57 or newer** (tested on 0.57.2). Hymos hooks into
 Hyprland's internal event bus, which older releases don't have.
 
 ### 2. Install the compiler
@@ -94,7 +94,7 @@ omarchy bar move diogocezar.hymos --section left     # or center, right
 ```
 
 > **Requirements at a glance:** Omarchy with the Quattro shell, Hyprland
-> 0.56+, and `base-devel` (`g++` and `pkg-config`). No root is needed after
+> 0.57+, and `base-devel` (`g++` and `pkg-config`). No root is needed after
 > that, and Hymos installs nothing else on your system.
 
 ## Using Hymos
